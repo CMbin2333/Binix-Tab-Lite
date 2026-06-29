@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Binix Tab Lite</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://api.xinac.net">
+    <link rel="dns-prefetch" href="https://api.xinac.net">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="icons/icon16.png">
+</head>
+<body>
+    <!-- 聚焦过渡遮罩 -->
+    <div class="focus-overlay" id="focusOverlay"></div>
+    <!-- 背景容器 -->
+    <div id="bgContainer">
+        <img id="bgImage" alt="" style="display: none;">
+        <video id="bgVideo" autoplay muted loop playsinline style="display: none;"></video>
+        <div id="bgOverlay"></div>
+    </div>
+
+    <!-- 设置按钮（手机用户入口） -->
+    <button class="settings-btn" id="settingsBtn" title="设置">
+        <i class="fas fa-cog"></i>
+    </button>
+
+    <!-- 垃圾桶：拖拽磁贴到此处删除 -->
+    <div class="trash-bin" id="trashBin">
+        <i class="fas fa-trash-alt"></i>
+        <span>拖到此处删除</span>
+    </div>
+
+    <div class="container">
+        <div class="time-display" id="timeDisplay">
+            <div class="time-main" id="timeMain">00:00</div>
+            <div class="date-display" id="dateDisplay">2024年1月1日 星期一</div>
+        </div>
+
+        <div class="search-container" id="searchContainer">
+            <div class="search-wrapper">
+                <div class="search-engine-selector" id="engineSelector">
+                    <div class="current-engine" id="currentEngine">
+                        <i class="fab fa-google"></i>
+                        <span>Google</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+                <input type="text" class="search-input" id="searchInput" placeholder="搜索..." autocomplete="off" aria-label="搜索框">
+                <button class="search-button" id="searchButton" aria-label="搜索">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+            <!-- 搜索建议面板 -->
+            <div class="search-suggestions" id="searchSuggestions">
+                <div class="suggestions-header" id="suggestionsHeader"></div>
+                <div class="suggestions-list" id="suggestionsList"></div>
+                <div class="suggestions-footer" id="suggestionsFooter"></div>
+            </div>
+        </div>
+
+        <div id="catRow" class="cat-row"></div>
+
+        <!-- 磁贴页面指示器 -->
+        <div class="page-indicator" id="pageIndicator">
+            <button class="page-btn" id="prevPage" title="上一页">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <div class="page-info" id="pageInfo">
+                <span class="page-name" id="pageName" title="点击修改页面名称">第1页</span>
+            </div>
+            <button class="page-btn" id="nextPage" title="下一页">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+
+        <div class="tiles-container" id="tilesContainer"></div>
+
+        <div class="hidden-message" id="hiddenMessage">其他元素已隐藏，点击任意位置恢复</div>
+    </div>
+
+    <!-- 磁贴右键菜单 -->
+    <div class="context-menu" id="contextMenu">
+        <div class="context-menu-item" data-action="edit">
+            <i class="fas fa-pen"></i><span>编辑磁贴</span>
+        </div>
+        <div class="context-menu-item" data-action="delete">
+            <i class="fas fa-trash-alt"></i><span>删除磁贴</span>
+        </div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item" data-action="upload">
+            <i class="fas fa-cloud-upload-alt"></i><span>上传磁贴</span>
+        </div>
+    </div>
+
+    <!-- 空白区域右键菜单 -->
+    <div class="context-menu" id="blankContextMenu">
+        <div class="context-menu-item" data-action="refresh">
+            <i class="fas fa-sync-alt"></i><span>刷新</span>
+        </div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item" data-action="addTile">
+            <i class="fas fa-plus"></i><span>新添磁贴</span>
+        </div>
+        <div class="context-menu-item" data-action="uploadBg">
+            <i class="fas fa-image"></i><span>上传背景</span>
+        </div>
+        <div class="context-menu-item" data-action="resetBg">
+            <i class="fas fa-undo"></i><span>重置背景</span>
+        </div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item" data-action="themeAuto">
+            <i class="fas fa-adjust"></i><span>自动主题</span>
+        </div>
+        <div class="context-menu-item" data-action="themeLight">
+            <i class="fas fa-sun"></i><span>亮色模式</span>
+        </div>
+        <div class="context-menu-item" data-action="themeDark">
+            <i class="fas fa-moon"></i><span>暗色模式</span>
+        </div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item" data-action="toggleCatRow">
+            <i class="fas fa-th-list"></i><span id="catRowText">分类按钮：关</span>
+        </div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item" data-action="toggleAutoFocus">
+            <i class="fas fa-keyboard"></i><span id="autoFocusText">自动聚焦：关</span>
+        </div>
+        <div class="context-menu-item" data-action="toggleCategoryMemory">
+            <i class="fas fa-bookmark"></i><span id="categoryMemoryText">分类记忆：关</span>
+        </div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item" data-action="addPage">
+            <i class="fas fa-folder-plus"></i><span>新建页面</span>
+        </div>
+        <div class="context-menu-item" data-action="removePage">
+            <i class="fas fa-folder-minus"></i><span>删除当前页</span>
+        </div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item" data-action="exportData">
+            <i class="fas fa-file-export"></i><span>导出备份</span>
+        </div>
+        <div class="context-menu-item" data-action="importData">
+            <i class="fas fa-file-import"></i><span>导入备份</span>
+        </div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item context-menu-slider">
+            <i class="fas fa-adjust"></i><span>遮罩透明度</span>
+            <input type="range" id="overlayOpacitySlider" min="0" max="100" value="0" class="context-slider">
+        </div>
+        <div class="context-menu-item context-menu-slider">
+            <i class="fas fa-text-height"></i><span>时间大小</span>
+            <input type="range" id="timeSizeSlider" min="40" max="150" value="85" class="context-slider">
+        </div>
+        <div class="context-menu-item context-menu-slider">
+            <i class="fas fa-film"></i><span>视频帧率</span>
+            <input type="range" id="videoFpsSlider" min="0" max="240" value="30" class="context-slider">
+        </div>
+    </div>
+
+    <!-- 隐藏的背景文件上传 -->
+    <input type="file" id="bgInput" accept="image/*,video/*" hidden>
+    <input type="file" id="importInput" accept=".json" hidden>
+
+    <!-- 上传/编辑磁贴弹窗 -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="tileModal">
+            <div class="modal-header">
+                <h3 id="modalTitle">上传磁贴</h3>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>图标类型</label>
+                    <div class="icon-type-tabs">
+                        <button class="icon-type-tab active" data-type="fa">图标库</button>
+                        <button class="icon-type-tab" data-type="image">上传图片</button>
+                        <button class="icon-type-tab" data-type="emoji">Emoji</button>
+                    </div>
+                </div>
+                <div class="form-group" id="faGroup">
+                    <label>Font Awesome 图标类名</label>
+                    <input type="text" id="faInput" placeholder="例如: fab fa-github" class="form-input">
+                    <div class="fa-preview" id="faPreview"></div>
+                </div>
+                <div class="form-group hidden" id="imageGroup">
+                    <label>上传图标图片</label>
+                    <div class="image-upload-area" id="imageUploadArea">
+                        <input type="file" id="imageInput" accept="image/*" hidden>
+                        <i class="fas fa-image"></i><span>点击选择图片</span>
+                    </div>
+                    <img id="imagePreview" class="image-preview hidden" alt="预览">
+                </div>
+                <div class="form-group hidden" id="emojiGroup">
+                    <label>Emoji 图标</label>
+                    <input type="text" id="emojiInput" placeholder="例如: 🚀" class="form-input emoji-input" maxlength="4">
+                </div>
+                <div class="form-group">
+                    <label>名称</label>
+                    <input type="text" id="labelInput" placeholder="磁贴名称" class="form-input" maxlength="20">
+                </div>
+                <div class="form-group">
+                    <label>网址</label>
+                    <input type="text" id="urlInput" placeholder="https://..." class="form-input">
+                </div>
+                <div class="form-group">
+                    <label>图标颜色</label>
+                    <input type="color" id="colorInput" value="#4a9eff" class="form-color">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" id="modalCancel">取消</button>
+                <button class="btn btn-save" id="modalSave">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 搜索引擎下拉弹窗（body 直接子级，避免层叠上下文限制）-->
+    <div class="engine-dropdown" id="engineDropdown">
+        <div class="engine-option" data-engine="google" data-url="https://www.google.com/search?q=">
+            <i class="fab fa-google"></i><span>Google</span>
+        </div>
+        <div class="engine-option" data-engine="baidu" data-url="https://www.baidu.com/s?wd=">
+            <i class="fab fa-baidu"></i><span>百度</span>
+        </div>
+        <div class="engine-option" data-engine="bing" data-url="https://www.bing.com/search?q=">
+            <i class="fab fa-microsoft"></i><span>Bing</span>
+        </div>
+        <div class="engine-option" data-engine="duckduckgo" data-url="https://duckduckgo.com/?q=">
+            <i class="fas fa-search"></i><span>DuckDuckGo</span>
+        </div>
+        <div class="engine-option" data-engine="yahoo" data-url="https://search.yahoo.com/search?p=">
+            <i class="fab fa-yahoo"></i><span>Yahoo</span>
+        </div>
+    </div>
+
+    <script src="script.js" defer></script>
+
+</body>
+</html>

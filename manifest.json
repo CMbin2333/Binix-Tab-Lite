@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "Binix_Tab_Lite",
+  "version": "1.0.0",
+  "description": "简约风格的标签页插件，支持手机、电脑、平板适配",
+  "permissions": [
+    "storage",
+    "bookmarks",
+    "history",
+    "downloads",
+    "tabs"
+  ],
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Binix Tab Lite"
+  },
+  "host_permissions": [
+    "*://api.bing.com/*",
+    "*://api.xinac.net/*"
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Ctrl+B"
+      },
+      "description": "打开弹窗"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["defaults.json"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}
